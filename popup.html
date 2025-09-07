@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body {
+            width: 480px;
+            min-height: 620px;
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #5a7ba7;
+            font-size: 12px;
+            margin-bottom: 20px;
+            font-style: italic;
+            font-weight: 600;
+        }
+        
+        #pageStatus {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            border: 2px solid;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-tabs {
+            display: flex;
+            background: #e8f4fd;
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .feature-tab {
+            flex: 1;
+            padding: 8px 12px;
+            text-align: center;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #5a7ba7;
+        }
+        
+        .feature-tab.active {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: white;
+            box-shadow: 0 2px 8px rgba(74, 144, 226, 0.3);
+        }
+
+        .input-method-selector {
+            display: flex;
+            background: #f0f8ff;
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 15px;
+            border: 1px solid #d6e9ff;
+        }
+
+        .input-method-tab {
+            flex: 1;
+            padding: 8px 12px;
+            text-align: center;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #5a7ba7;
+        }
+
+        .input-method-tab.active {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: white;
+            box-shadow: 0 2px 8px rgba(74, 144, 226, 0.3);
+        }
+
+        .file-upload-container {
+            display: none;
+            background: white;
+            border: 2px dashed #4a90e2;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .file-upload-container.dragover {
+            border-color: #357abd;
+            background: #f0f8ff;
+            transform: scale(1.02);
+        }
+
+        .file-upload-container.active {
+            display: block;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-upload-label {
+            display: block;
+            cursor: pointer;
+            padding: 15px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #e8f4fd, #f0f8ff);
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-label:hover {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: white;
+        }
+
+        .file-upload-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .file-info {
+            background: #e8f4fd;
+            border: 1px solid #4a90e2;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .file-info.show {
+            display: block;
+        }
+
+        .file-preview {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 11px;
+            line-height: 1.4;
+            display: none;
+        }
+
+        .file-preview.show {
+            display: block;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .hybrid-quick-action-card {
+            background: white;
+            border: 2px solid #d6e9ff;
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hybrid-quick-action-card:hover {
+            border-color: #4a90e2;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(74, 144, 226, 0.2);
+        }
+        
+        .hybrid-quick-action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .hybrid-quick-action-card:hover::before {
+            left: 100%;
+        }
+        
+        #userInput {
+            width: 100%;
+            min-height: 130px;
+            padding: 16px;
+            border: 2px solid #d6e9ff;
+            border-radius: 12px;
+            font-size: 13px;
+            font-family: inherit;
+            resize: vertical;
+            margin-bottom: 18px;
+            box-sizing: border-box;
+            line-height: 1.5;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .text-input-container {
+            display: block;
+        }
+
+        .text-input-container.hidden {
+            display: none;
+        }
+        
+        #userInput:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        #processBtn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #processBtn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s ease;
+        }
+        
+        #processBtn:hover:not(:disabled)::before {
+            left: 100%;
+        }
+        
+        #processBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(74, 144, 226, 0.4);
+        }
+        
+        #processBtn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ENHANCED LOGGING SYSTEM STYLES */
+        .logging-section {
+            background: white;
+            border: 2px solid #e8f4fd;
+            border-radius: 12px;
+            padding: 18px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .logging-section:hover {
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .logging-section h3 {
+            margin: 0 0 15px 0;
+            color: #2c5aa0;
+            font-size: 16px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+        }
+
+        .logging-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .logging-btn {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logging-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .logging-btn:hover::before {
+            left: 100%;
+        }
+
+        .logging-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        #exportLogs {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            box-shadow: 0 2px 8px rgba(23, 162, 184, 0.3);
+        }
+
+        #exportLogs:hover {
+            box-shadow: 0 4px 15px rgba(23, 162, 184, 0.4);
+        }
+
+        #viewLogSummary {
+            background: linear-gradient(135deg, #6f42c1, #563d7c);
+            color: white;
+            box-shadow: 0 2px 8px rgba(111, 66, 193, 0.3);
+        }
+
+        #viewLogSummary:hover {
+            box-shadow: 0 4px 15px rgba(111, 66, 193, 0.4);
+        }
+
+        #clearLogs {
+            background: linear-gradient(135deg, #ffc107, #e0a800);
+            color: #212529;
+            box-shadow: 0 2px 8px rgba(255, 193, 7, 0.3);
+        }
+
+        #clearLogs:hover {
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+        }
+
+        .format-selector {
+            background: linear-gradient(135deg, #6c757d, #545b62);
+            color: white;
+            box-shadow: 0 2px 8px rgba(108, 117, 125, 0.3);
+        }
+
+        .format-selector:hover {
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        #logSummary {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #495057;
+            display: none;
+            margin-bottom: 15px;
+        }
+
+        #logSummary.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #summaryContent {
+            font-family: 'Segoe UI', monospace;
+        }
+
+        #summaryContent strong {
+            color: #2c5aa0;
+        }
+
+        .logging-info {
+            background: linear-gradient(135deg, #e8f4fd, #f0f8ff);
+            border: 1px solid #4a90e2;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 11px;
+            color: #2c5aa0;
+            line-height: 1.4;
+        }
+
+        .logging-info h4 {
+            margin: 0 0 8px 0;
+            color: #2c5aa0;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .logging-info p {
+            margin: 4px 0;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: white;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+            max-width: 300px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+        }
+
+        .notification.info {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+        }
+        
+        #advancedStatusPanel {
+            background: white;
+            border: 2px solid #d6e9ff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 18px;
+            display: none;
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        #progressBar {
+            width: 100%;
+            height: 10px;
+            background: #e8f4fd;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        #progressBar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, #f0f8ff 25%, transparent 25%), 
+                        linear-gradient(-45deg, #f0f8ff 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #f0f8ff 75%), 
+                        linear-gradient(-45deg, transparent 75%, #f0f8ff 75%);
+            background-size: 20px 20px;
+            animation: progressStripes 1s linear infinite;
+        }
+        
+        #progressFill {
+            height: 100%;
+            background: linear-gradient(90deg, #4a90e2, #357abd);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 5px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        @keyframes progressStripes {
+            0% { background-position: 0 0; }
+            100% { background-position: 20px 0; }
+        }
+        
+        .status-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        #statusIcon {
+            width: 24px;
+            height: 24px;
+            margin-right: 15px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: statusPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes statusPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        #statusMessage {
+            flex: 1;
+            font-size: 14px;
+            color: #2c5aa0;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+        
+        #stepCounter {
+            font-size: 12px;
+            color: #5a7ba7;
+            text-align: center;
+            margin-top: 10px;
+            font-style: italic;
+            padding: 8px;
+            background: #f0f8ff;
+            border-radius: 6px;
+        }
+        
+        .capabilities-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .capability-card {
+            background: white;
+            border: 2px solid #e8f4fd;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .capability-card h4 {
+            margin: 0 0 8px 0;
+            color: #2c5aa0;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .capability-card ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            font-size: 11px;
+            color: #5a7ba7;
+            line-height: 1.4;
+        }
+        
+        .capability-card li {
+            margin-bottom: 4px;
+            position: relative;
+            padding-left: 15px;
+        }
+        
+        .capability-card li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #4a90e2;
+            font-weight: bold;
+        }
+        
+        .mode-indicator {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: linear-gradient(45deg, #4a90e2, #357abd);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 8px;
+            font-weight: 600;
+        }
+        
+        .tips-footer {
+            background: linear-gradient(135deg, #e8f4fd, #f0f8ff);
+            border: 1px solid #4a90e2;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .tips-footer h4 {
+            margin: 0 0 8px 0;
+            color: #2c5aa0;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .tips-footer p {
+            margin: 0;
+            font-size: 11px;
+            color: #5a7ba7;
+            line-height: 1.4;
+        }
+
+        .clear-file-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .clear-file-btn:hover {
+            background: #c82333;
+        }
+
+        /* Pure Dynamic Enhancement Styles */
+        .pure-dynamic-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            font-size: 8px;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-weight: 700;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .zero-hardcode-indicator {
+            background: linear-gradient(135deg, #6f42c1, #563d7c);
+            color: white;
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🤖 Pure Dynamic AI Salesforce Automation</h1>
+    <div class="subtitle">
+        <div class="zero-hardcode-indicator">ZERO HARDCODED OBJECTS</div>
+        Fully AI-Driven Automation - Detects ANY Objects Dynamically
+    </div>
+    
+    <div id="pageStatus"></div>
+    
+    <div class="feature-tabs">
+        <div class="feature-tab active">🤖 Pure Dynamic Automation</div>
+        <div class="feature-tab">✨ Universal Smart Autofill</div>
+    </div>
+
+    <div class="input-method-selector">
+        <div class="input-method-tab active" data-method="text">📝 Dynamic Text Input</div>
+        <div class="input-method-tab" data-method="file">📁 Pure Dynamic File Processing</div>
+    </div>
+
+    <div class="file-upload-container" id="fileUploadContainer">
+        <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" />
+        <label for="fileInput" class="file-upload-label">
+            <div class="file-upload-icon">🤖</div>
+            <div style="font-weight: 600; margin-bottom: 8px;">Upload Instructions for Pure Dynamic Processing</div>
+            <div style="font-size: 11px; color: #5a7ba7; margin-bottom: 8px;">
+                Click to browse or drag & drop
+            </div>
+            <div style="font-size: 10px; color: #4a90e2;">
+                Pure Gemini AI will intelligently process: CSV, Excel (.xlsx, .xls)
+            </div>
+        </label>
+        
+        <div class="file-info" id="fileInfo">
+            <div style="font-weight: 600; margin-bottom: 5px;">🤖 Pure Dynamic AI Processing File:</div>
+            <div id="fileName" style="font-size: 12px; color: #2c5aa0; margin-bottom: 5px;"></div>
+            <div id="fileDetails" style="font-size: 11px; color: #5a7ba7;"></div>
+            <button class="clear-file-btn" id="clearFileBtn">✕ Clear</button>
+        </div>
+
+        <div class="file-preview" id="filePreview">
+            <div style="font-weight: 600; margin-bottom: 8px; color: #2c5aa0;">🤖 Pure Dynamic AI-Detected Instructions:</div>
+            <div id="previewContent"></div>
+        </div>
+    </div>
+    
+    <div class="quick-actions">
+        <!-- Quick action cards will be dynamically populated by JavaScript with ZERO hardcoded objects -->
+    </div>
+
+    <div class="text-input-container" id="textInputContainer">
+        <textarea id="userInput" placeholder="🤖 Tell me what object you want to create - I'll find it dynamically..."></textarea>
+    </div>
+    
+    <button id="processBtn">🤖 Execute Pure Dynamic Automation</button>
+    
+    <!-- PURE DYNAMIC AI LOGGING SYSTEM SECTION -->
+    <div class="logging-section">
+        <h3>📊 Pure Dynamic AI Comprehensive Logging System</h3>
+        
+        <div class="logging-buttons">
+            <button id="exportLogs" class="logging-btn">📄 Export Pure Dynamic Logs</button>
+            <button id="viewLogSummary" class="logging-btn">📈 View Dynamic AI Summary</button>
+            <button id="clearLogs" class="logging-btn">🗑️ Clear Old Logs</button>
+            <button id="formatSelector" class="logging-btn format-selector">🎛️ Format Options</button>
+        </div>
+        
+        <div id="logSummary">
+            <div id="summaryContent"></div>
+        </div>
+        
+        <div class="logging-info">
+            <h4>🤖 Pure Dynamic AI-Enhanced Logging Features</h4>
+            <p><strong>Zero Hardcoded Objects:</strong> All object detection and validation logged dynamically</p>
+            <p><strong>App Launcher Validation:</strong> Real-time validation of objects in your specific Salesforce org</p>
+            <p><strong>Auto-Export:</strong> AI automatically saves detailed logs when automation completes</p>
+            <p><strong>Smart Format:</strong> AI processes logs into human-readable format (Text/CSV)</p>
+            <p><strong>File Location:</strong> Downloads folder as timestamped files</p>
+            <p><strong>Pure Dynamic Data Captured:</strong> Object validation, AI decisions, form analysis, generated data, automation steps</p>
+            <p><strong>Session Tracking:</strong> Each pure dynamic automation run gets unique session tracking</p>
+            <p><strong>Real-time:</strong> All AI processing and decisions captured in real-time</p>
+        </div>
+    </div>
+    
+    <div id="advancedStatusPanel">
+        <div class="status-row">
+            <div id="statusIcon">🤖</div>
+            <div style="font-weight: 600; color: #2c5aa0;">Pure Dynamic AI Automation Status</div>
+        </div>
+        <div id="statusMessage">Ready for pure dynamic AI-driven automation</div>
+        <div id="progressBar">
+            <div id="progressFill"></div>
+        </div>
+        <div id="stepCounter">Pure Dynamic AI ready to start</div>
+    </div>
+    
+    <div class="capabilities-grid">
+        <div class="capability-card">
+            <div class="mode-indicator">PURE AI</div>
+            <div class="pure-dynamic-badge">ZERO HARDCODE</div>
+            <h4>🤖 Pure Dynamic Automation</h4>
+            <ul>
+                <li>AI detects ANY objects in your org</li>
+                <li>Real-time app launcher validation</li>
+                <li>AI creates navigation paths dynamically</li>
+                <li>AI fills forms with intelligent data</li>
+                <li>AI handles ANY object relationships</li>
+                <li>Works with ALL Salesforce orgs</li>
+            </ul>
+        </div>
+        <div class="capability-card">
+            <div class="mode-indicator">UNIVERSAL</div>
+            <div class="pure-dynamic-badge">ANY OBJECTS</div>
+            <h4>✨ Universal AI Smart Autofill</h4>
+            <ul>
+                <li>AI analyzes ANY form structure</li>
+                <li>AI generates contextual data for ANY objects</li>
+                <li>AI fills fields automatically and intelligently</li>
+                <li>AI adapts to ANY field types</li>
+                <li>AI creates professional data dynamically</li>
+                <li>Works with custom and standard objects</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="tips-footer">
+        <h4>🤖 How Pure Dynamic AI Automation Works</h4>
+        <p>Simply describe what you want to create using ANY object names. Our Pure Gemini AI will automatically detect object names from your instruction, validate them in YOUR specific Salesforce app launcher, create dynamic navigation workflows, and fill forms with contextually appropriate data. NO hardcoded objects means it works with ANY Salesforce org and ANY custom objects!</p>
+        <br>
+        <p><strong>Examples:</strong> "Create a ProjectRecord", "Create TechSolution and related CustomerProfile", "Add new InventoryItem with OrderDetails"</p>
+    </div>
+    
+    <script src="popup.js"></script>
+    
+    <script>
+        // ENHANCED PURE DYNAMIC AI LOGGING SYSTEM JAVASCRIPT
+        document.addEventListener('DOMContentLoaded', function() {
+            let currentLogFormat = 'text'; // Default format
+            
+            // Format selector toggle
+            document.getElementById('formatSelector').addEventListener('click', function() {
+                currentLogFormat = currentLogFormat === 'text' ? 'csv' : 'text';
+                this.textContent = currentLogFormat === 'text' ? '🎛️ Format: Text' : '🎛️ Format: CSV';
+                
+                chrome.runtime.sendMessage({ 
+                    type: 'setLogFormat', 
+                    format: currentLogFormat 
+                }, (response) => {
+                    if (response && response.success) {
+                        showNotification(`Pure dynamic log format set to ${currentLogFormat.toUpperCase()}`, 'info');
+                    }
+                });
+            });
+            
+            // Export pure dynamic AI logs with current format
+            document.getElementById('exportLogs').addEventListener('click', function() {
+                this.style.opacity = '0.7';
+                this.textContent = '⏳ Pure Dynamic AI Exporting...';
+                
+                chrome.runtime.sendMessage({ 
+                    type: 'exportLogs',
+                    format: currentLogFormat
+                }, (response) => {
+                    this.style.opacity = '1';
+                    this.textContent = '📄 Export Pure Dynamic Logs';
+                    
+                    if (response && response.success) {
+                        showNotification(`Pure dynamic AI logs export initiated in ${currentLogFormat.toUpperCase()} format! Check Downloads folder.`, 'success');
+                    } else {
+                        showNotification('Failed to export pure dynamic AI logs. Please try again.', 'error');
+                    }
+                });
+            });
+            
+            // View pure dynamic AI log summary
+            document.getElementById('viewLogSummary').addEventListener('click', function() {
+                this.style.opacity = '0.7';
+                this.textContent = '⏳ Pure Dynamic AI Loading...';
+                
+                chrome.runtime.sendMessage({ type: 'getLogSummary' }, (response) => {
+                    this.style.opacity = '1';
+                    this.textContent = '📈 View Pure Dynamic AI Summary';
+                    
+                    const summaryDiv = document.getElementById('logSummary');
+                    const contentDiv = document.getElementById('summaryContent');
+                    
+                    if (response && response.success) {
+                        const data = response.data;
+                        contentDiv.innerHTML = `
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 12px;">
+                                <div><strong>Total Entries:</strong> ${data.totalEntries || 0}</div>
+                                <div><strong>Pure Dynamic AI Errors:</strong> ${data.errorCount || 0}</div>
+                                <div><strong>Warnings:</strong> ${data.warningCount || 0}</div>
+                                <div><strong>Pure Dynamic AI Events:</strong> ${data.customEventCount || 0}</div>
+                            </div>
+                            ${data.sessionSummary ? `
+                            <div style="background: rgba(74, 144, 226, 0.1); padding: 12px; border-radius: 6px; border-left: 4px solid #4a90e2;">
+                                <div style="font-weight: 600; margin-bottom: 8px; color: #2c5aa0;">Current Pure Dynamic AI Session</div>
+                                <div><strong>Status:</strong> ${data.sessionSummary.status}</div>
+                                <div><strong>Pure Dynamic AI Steps:</strong> ${data.sessionSummary.stepsCompleted || 0}</div>
+                                <div><strong>API Calls:</strong> ${data.sessionSummary.apiCalls || 0}</div>
+                                <div><strong>Errors:</strong> ${data.sessionSummary.errors || 0}</div>
+                                <div style="margin-top: 6px;"><strong>Pure Dynamic AI Instruction:</strong></div>
+                                <div style="font-style: italic; color: #5a7ba7; font-size: 11px;">${data.sessionSummary.instruction || 'No active pure dynamic AI instruction'}</div>
+                            </div>
+                            ` : `
+                            <div style="background: rgba(108, 117, 125, 0.1); padding: 12px; border-radius: 6px; text-align: center; color: #5a7ba7;">
+                                No active pure dynamic AI session
+                            </div>
+                            `}
+                        `;
+                        summaryDiv.classList.add('show');
+                        showNotification('Pure dynamic AI log summary loaded successfully.', 'info');
+                    } else {
+                        contentDiv.innerHTML = '<div style="color: #dc3545; text-align: center;">Failed to load pure dynamic AI summary. Please try again.</div>';
+                        summaryDiv.classList.add('show');
+                        showNotification('Failed to load pure dynamic AI log summary.', 'error');
+                    }
+                });
+            });
+            
+            // Clear pure dynamic AI logs
+            document.getElementById('clearLogs').addEventListener('click', function() {
+                if (confirm('Are you sure you want to clear old pure dynamic AI logs? This will keep current session but remove historical AI data.')) {
+                    this.style.opacity = '0.7';
+                    this.textContent = '⏳ Clearing...';
+                    
+                    chrome.runtime.sendMessage({ type: 'clearLogs' }, (response) => {
+                        this.style.opacity = '1';
+                        this.textContent = '🗑️ Clear Old Logs';
+                        
+                        if (response && response.success) {
+                            document.getElementById('logSummary').classList.remove('show');
+                            showNotification('Old pure dynamic AI logs cleared successfully. Current session preserved.', 'success');
+                        } else {
+                            showNotification('Failed to clear pure dynamic AI logs. Please try again.', 'error');
+                        }
+                    });
+                }
+            });
+
+            // Auto-refresh summary when pure dynamic AI messages are received
+            chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+                if (request.type === 'statusUpdate' || request.type === 'AUTOMATION_COMPLETE') {
+                    const summaryDiv = document.getElementById('logSummary');
+                    if (summaryDiv.classList.contains('show')) {
+                        setTimeout(() => {
+                            document.getElementById('viewLogSummary').click();
+                        }, 1000);
+                    }
+                }
+            });
+        });
+
+        function showNotification(message, type = 'info') {
+            const existingNotifications = document.querySelectorAll('.notification');
+            existingNotifications.forEach(notification => notification.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 100);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+
+        // Enhanced visual feedback for pure dynamic AI logging section
+        document.addEventListener('DOMContentLoaded', function() {
+            const loggingSection = document.querySelector('.logging-section');
+            
+            chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+                if (request.type === 'statusUpdate') {
+                    if (request.message.includes('Pure Gemini') || request.message.includes('Starting')) {
+                        loggingSection.style.animation = 'pulse 1s ease-in-out';
+                        setTimeout(() => {
+                            loggingSection.style.animation = '';
+                        }, 1000);
+                    }
+                }
+            });
+            
+            // Add dynamic effects to capability cards
+            const capabilityCards = document.querySelectorAll('.capability-card');
+            capabilityCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px) scale(1.02)';
+                    this.style.boxShadow = '0 8px 25px rgba(74, 144, 226, 0.3)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                    this.style.boxShadow = '0 4px 15px rgba(74, 144, 226, 0.1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
